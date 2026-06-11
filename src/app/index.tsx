@@ -6,6 +6,7 @@ import { router } from "expo-router";
 import { Colors } from "@/constants/theme";
 export default function Index(){
     useEffect(() => {
+        
     const loadTasks = async () => {
         await initializeTasks();
         const onboarded = await AsyncStorage.getItem('onboarded');

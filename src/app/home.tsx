@@ -2,7 +2,7 @@ import Button from "@/components/button";
 import Task from "@/components/task";
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
-import { deleteTask, getTasks, TaskProps } from "@/data/init";
+import { addDone, deleteDone, deleteTask, getDone, getTasks, TaskProps } from "@/data/init";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
@@ -10,24 +10,23 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Home(){
   const [ taskData, setTaskData ] = useState<TaskProps[]>([]);
+  const [ concluded, setConcluded ] = useState<number[]>([]);
   useEffect(()=>{
     const load = async()=>{
       const storedTasks = await getTasks();
+      const doneData = await getDone();
       setTaskData(storedTasks);
+      setConcluded(doneData);
     }
     load()
-  },[taskData])
-  const [ concluded, setConcluded ] = useState<number[]>([]);
+  },[taskData, concluded])
   const handleTask = (task:number)=>{
     if(readyDelete){
       console.log("Switch to edit mode")
     }else if(concluded.includes(task)){
-      let index = concluded.indexOf(task);
-      let tempData = [...concluded];
-      tempData.splice(index, 1);
-      setConcluded(tempData)
+      deleteDone(task);
     }else{
-      setConcluded([...concluded, task]);
+      addDone(task);
     }
   }
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });

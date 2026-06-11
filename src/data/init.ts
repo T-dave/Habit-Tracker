@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 
 const TASKS_KEY = '@tasks';
+const DONE_KEY = '@done';
 
 export type TaskProps = {
   id: number;
@@ -44,6 +45,12 @@ export const getTasks = async (): Promise<TaskProps[]> => {
   return data ? JSON.parse(data) : [];
 };
 
+export const getDone = async (): Promise<number[]> => {
+  const data = await AsyncStorage.getItem(DONE_KEY);
+
+  return data ? JSON.parse(data) : [];
+};
+
 export const addTask = async (
   task: string,
   detail: string
@@ -66,6 +73,18 @@ export const addTask = async (
   return updatedTasks;
 };
 
+export const addDone = async (id:number) => {
+  const done = await getDone();
+
+  const updatedDone = [...done, id];
+
+  await AsyncStorage.setItem(
+    DONE_KEY,
+    JSON.stringify(updatedDone)
+  );
+  return updatedDone;
+};
+
 export const deleteTask = async (id: number) => {
   const tasks = await getTasks();
 
@@ -78,6 +97,20 @@ export const deleteTask = async (id: number) => {
     JSON.stringify(updatedTasks)
   );
   return updatedTasks;
+};
+
+export const deleteDone = async (id: number) => {
+  const dones = await getDone();
+
+  const updatedDone = dones.filter(
+    done => done !== id
+  );
+
+  await AsyncStorage.setItem(
+    DONE_KEY,
+    JSON.stringify(updatedDone)
+  );
+  return updatedDone;
 };
 
 export const updateTask = async (

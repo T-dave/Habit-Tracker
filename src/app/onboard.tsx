@@ -8,6 +8,7 @@ import OnboardingItem from "@/components/onboard";
 import Paginator from "@/components/paginator";
 import { onboardingData } from "@/data/onboardData";
 import { ThemedText } from "@/components/themed-text";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const OnboardingScreen = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -29,6 +30,10 @@ const OnboardingScreen = () => {
     setIsLoading(true);
     try {
       setIsLoading(false);
+      await AsyncStorage.setItem(
+        'onboarded',
+        'true'
+      );
       router.navigate("/home");
     } catch (e) {
       setIsLoading(false);
