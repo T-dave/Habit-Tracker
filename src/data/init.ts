@@ -133,3 +133,28 @@ export const updateTask = async (
 
   return updatedTasks;
 };
+
+export const refresh = async () => {
+  const lastRun = await AsyncStorage.getItem('lastRun');
+
+  const now = Date.now();
+
+  if (!lastRun) {
+    await AsyncStorage.setItem('lastRun', now.toString());
+    return;
+  }
+
+  const diff = now - Number(lastRun);
+
+  if (diff >= 24 * 60 * 60 * 1000) {
+    await AsyncStorage.setItem(
+    DONE_KEY,
+    JSON.stringify([])
+  );
+
+    await AsyncStorage.setItem(
+      'lastRun',
+      now.toString()
+    );
+  }
+};

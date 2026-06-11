@@ -5,7 +5,7 @@ import { Colors } from "@/constants/theme";
 import { addDone, deleteDone, deleteTask, getDone, getTasks, TaskProps } from "@/data/init";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Home(){
@@ -38,13 +38,31 @@ export default function Home(){
   const width = dimensions.width * ( concluded.length/taskData.length );
   const backgroundColor = concluded.length===taskData.length ? "#00FF0030" : "#7B61FF30";
   const handleDelete = (id:number)=>{
-    deleteTask(id);
-    if(concluded.includes(id)){
-      let index = concluded.indexOf(id);
-      let tempData = [...concluded];
-      tempData.splice(index, 1);
-      setConcluded(tempData)
-    }
+     Alert.alert(
+    'Delete Task',
+    'Are you sure you want to delete this task?',
+    [
+      {
+        text: 'Cancel',
+        style: 'cancel',
+      },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          deleteTask(id);
+          if(concluded.includes(id)){
+            let index = concluded.indexOf(id);
+            let tempData = [...concluded];
+            tempData.splice(index, 1);
+            setConcluded(tempData)
+          }
+          setReadyDelete(false);
+          console.log('Task deleted');
+        },
+      },
+    ]
+  );
   }
 
 
