@@ -12,6 +12,7 @@ export default function TabLayout() {
       <AppTabs /> */}
       <Stack>
         <Stack.Screen name='onboard' options={{ headerShown: false }} />
+        <Stack.Screen name='index' options={{ headerShown: false }} />
       </Stack>
     </ThemeProvider>
   );
