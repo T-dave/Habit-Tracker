@@ -1,0 +1,118 @@
+import Button from "@/components/button";
+import Task from "@/components/task";
+import { ThemedText } from "@/components/themed-text";
+import { Colors } from "@/constants/theme";
+import { deleteTask, getTasks, TaskProps } from "@/data/init";
+import { router } from "expo-router";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+export default function Home(){
+  const [ taskData, setTaskData ] = useState<TaskProps[]>([]);
+  useEffect(()=>{
+    const load = async()=>{
+      const storedTasks = await getTasks();
+      setTaskData(storedTasks);
+    }
+    load()
+  },[taskData])
+  const [ concluded, setConcluded ] = useState<number[]>([]);
+  const handleTask = (task:number)=>{
+    if(concluded.includes(task)){
+      let index = concluded.indexOf(task);
+      let tempData = [...concluded];
+      tempData.splice(index, 1);
+      setConcluded(tempData)
+    }else{
+      setConcluded([...concluded, task]);
+    }
+  }
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const [ readyDelete, setReadyDelete ] = useState(false);
+  const handleLayout = (event: { nativeEvent: { layout: { width: any; height: any; }; }; }) => {
+    const { width, height } = event.nativeEvent.layout;
+    setDimensions({ width, height });
+  };
+  const width = dimensions.width * ( concluded.length/taskData.length );
+  const backgroundColor = concluded.length===taskData.length ? "#00FF0030" : "#7B61FF30";
+  const handleDelete = (id:number)=>{
+    deleteTask(id);
+  }
+
+
+  return(
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={{flexGrow:1}} showsVerticalScrollIndicator={false}>
+      <View style={{padding:20}}>
+        <ThemedText style={{fontSize:24, lineHeight:30}}>Good Morning</ThemedText>
+        <ThemedText style={{fontWeight:400, color:"#898989"}}>Let's build some consistency today.</ThemedText>
+        <View style={styles.dailyView} onLayout={handleLayout}>
+          <View style={[styles.progress, {width, height:dimensions.height, backgroundColor}]}/>
+          <View style={styles.dailyTop}>
+            <ThemedText style={{color:Colors.primary, fontWeight:600, fontSize:20}}>Today</ThemedText>
+            <ThemedText style={{color:"#898989", fontSize:12}} >May 20, 2025</ThemedText>
+          </View>
+          <View style={{paddingVertical:5}}>
+            <ThemedText>{concluded.length}/{taskData.length} Habits completed</ThemedText>
+            <ThemedText style={{fontSize:14, color:"#898989"}}>
+              {concluded.length === 0 ? "Put in the work!" : concluded.length === taskData.length-1 ? "Almost there!" : concluded.length === taskData.length ? "Great Job!" : "Keep going!"}
+            </ThemedText>
+          </View>
+        </View>
+        <View style={{marginVertical:10}}>
+          <View style={styles.dailyTop}>
+            <ThemedText>Your Habits</ThemedText>
+            <TouchableOpacity onPress={()=>setReadyDelete(!readyDelete)}>
+              <ThemedText style={{color:readyDelete?Colors.primary:'red', fontSize:14}}>{readyDelete?"Edit": "Delete"}</ThemedText>
+            </TouchableOpacity>
+          </View>
+          {
+            taskData ?
+            taskData.map(({task, detail, id}:TaskProps, index:number)=>(
+              <Task 
+                task={task} 
+                detail={detail} 
+                onPress={()=>handleTask(id)} 
+                clicked={concluded.includes(id)} 
+                key={index} 
+                handleDelete={()=>handleDelete(id)}
+                readyDelete={readyDelete}
+                />
+            ))
+            :
+            <ActivityIndicator size={60}/>
+          }
+        </View>
+      </View>
+      <Button onPress={()=>router.navigate('/add')}>
+        + Add Habit
+      </Button>
+      </ScrollView>
+    </SafeAreaView>
+  )
+}
+
+const styles = StyleSheet.create({
+  container:{
+    flex:1,
+    justifyContent:'space-between',
+    backgroundColor:'#FFF',
+  },
+  dailyView:{
+    borderWidth:1,
+    borderColor:'#45454520',
+    borderRadius:12,
+    padding:10,
+    marginVertical:10
+  },
+  dailyTop:{
+    flexDirection:'row',
+    alignItems:'center',
+    justifyContent:'space-between'
+  },
+  progress:{
+    position:'absolute',
+    borderRadius:12
+  }
+});

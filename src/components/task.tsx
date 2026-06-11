@@ -6,8 +6,10 @@ interface TaskProps extends TouchableOpacityProps{
     task: string;
     detail: string;
     clicked: boolean;
+    handleDelete: ()=>void;
+    readyDelete: boolean
 }
-export default function Task({detail, task, clicked, onPress}: TaskProps){
+export default function Task({detail, task, clicked, onPress, handleDelete, readyDelete}: TaskProps){
     return(
         <TouchableOpacity onPress={onPress} style={styles.container}>
             <View>
@@ -16,12 +18,20 @@ export default function Task({detail, task, clicked, onPress}: TaskProps){
                     <ThemedText style={{color:"#898989", fontSize:14}}>{detail}</ThemedText>
                 </View>
             </View>
-            <View style={[styles.circle, {backgroundColor:clicked? Colors.primary : "#FFF", borderColor:clicked? Colors.primary : "#898989"}]}>
+            {
+                readyDelete ?
+                <TouchableOpacity onPress={handleDelete}>
+                    <ThemedText>delete</ThemedText>
+                </TouchableOpacity>
+                :
+                <View style={[styles.circle, {backgroundColor:clicked? Colors.primary : "#FFF", borderColor:clicked? Colors.primary : "#898989"}]}>
                 {
                     clicked &&
                     <ThemedText style={{color:"#FFF", fontSize:14}}>✓</ThemedText>
                 }
             </View>
+            }
+
         </TouchableOpacity>
     )
 }
