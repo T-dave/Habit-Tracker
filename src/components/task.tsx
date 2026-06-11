@@ -1,6 +1,7 @@
 import { StyleSheet, TouchableOpacity, TouchableOpacityProps, View } from "react-native";
 import { ThemedText } from "./themed-text";
 import { Colors } from "@/constants/theme";
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 interface TaskProps extends TouchableOpacityProps{
     task: string;
@@ -21,7 +22,7 @@ export default function Task({detail, task, clicked, onPress, handleDelete, read
             {
                 readyDelete ?
                 <TouchableOpacity onPress={handleDelete}>
-                    <ThemedText>delete</ThemedText>
+                    <Ionicons size={22} name='trash' color='red'/>
                 </TouchableOpacity>
                 :
                 <View style={[styles.circle, {backgroundColor:clicked? Colors.primary : "#FFF", borderColor:clicked? Colors.primary : "#898989"}]}>

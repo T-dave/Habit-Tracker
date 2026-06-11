@@ -19,7 +19,9 @@ export default function Home(){
   },[taskData])
   const [ concluded, setConcluded ] = useState<number[]>([]);
   const handleTask = (task:number)=>{
-    if(concluded.includes(task)){
+    if(readyDelete){
+      console.log("Switch to edit mode")
+    }else if(concluded.includes(task)){
       let index = concluded.indexOf(task);
       let tempData = [...concluded];
       tempData.splice(index, 1);
@@ -38,12 +40,18 @@ export default function Home(){
   const backgroundColor = concluded.length===taskData.length ? "#00FF0030" : "#7B61FF30";
   const handleDelete = (id:number)=>{
     deleteTask(id);
+    if(concluded.includes(id)){
+      let index = concluded.indexOf(id);
+      let tempData = [...concluded];
+      tempData.splice(index, 1);
+      setConcluded(tempData)
+    }
   }
 
 
   return(
-    <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={{flexGrow:1}} showsVerticalScrollIndicator={false}>
+    <SafeAreaView style={{backgroundColor:'#FFF', flex:1}}>
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
       <View style={{padding:20}}>
         <ThemedText style={{fontSize:24, lineHeight:30}}>Good Morning</ThemedText>
         <ThemedText style={{fontWeight:400, color:"#898989"}}>Let's build some consistency today.</ThemedText>
@@ -60,10 +68,10 @@ export default function Home(){
             </ThemedText>
           </View>
         </View>
-        <View style={{marginVertical:10}}>
-          <View style={styles.dailyTop}>
+        <View>
+          <View style={[styles.dailyTop, {marginTop:20}]}>
             <ThemedText>Your Habits</ThemedText>
-            <TouchableOpacity onPress={()=>setReadyDelete(!readyDelete)}>
+            <TouchableOpacity onPress={()=>setReadyDelete(!readyDelete)} style={{paddingVertical:10}}>
               <ThemedText style={{color:readyDelete?Colors.primary:'red', fontSize:14}}>{readyDelete?"Edit": "Delete"}</ThemedText>
             </TouchableOpacity>
           </View>
@@ -95,9 +103,9 @@ export default function Home(){
 
 const styles = StyleSheet.create({
   container:{
-    flex:1,
+    flexGrow:1,
     justifyContent:'space-between',
-    backgroundColor:'#FFF',
+    
   },
   dailyView:{
     borderWidth:1,
@@ -109,7 +117,7 @@ const styles = StyleSheet.create({
   dailyTop:{
     flexDirection:'row',
     alignItems:'center',
-    justifyContent:'space-between'
+    justifyContent:'space-between',
   },
   progress:{
     position:'absolute',

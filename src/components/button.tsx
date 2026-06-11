@@ -6,6 +6,7 @@ import {
 } from "react-native";
 import { Colors } from "../constants/theme";
 import { ThemedText } from "./themed-text";
+import { opacity } from "react-native-reanimated/lib/typescript/Colors";
 
 type Type = "primary" | "secondary";
 
@@ -15,6 +16,7 @@ interface props extends ViewProps {
   textColor?: string;
   type?: Type;
   isLoading?: boolean;
+  disabled?: boolean;
 }
 
 export default function Button({
@@ -24,6 +26,7 @@ export default function Button({
   type = "primary",
   isLoading = false,
   style,
+  disabled,
   ...props
 }: props) {
   const handleTypeBackground = (
@@ -42,11 +45,13 @@ export default function Button({
   };
   return (
     <TouchableOpacity
+    disabled={disabled}
       onPress={onPress}
       style={[
         styles.button,
         styles[type],
         handleTypeBackground(type, buttonColor),
+        {opacity:disabled?0.6:1},
         style,
       ]}
     >

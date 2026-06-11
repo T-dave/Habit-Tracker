@@ -5,6 +5,7 @@ import Button from "@/components/button";
 import { router } from "expo-router";
 import { useState } from "react";
 import { addTask } from "@/data/init";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 export default function Add(){
   const [ task, setTask ] = useState("");
@@ -19,10 +20,10 @@ export default function Add(){
         <View style={styles.container}>
         <View style={{flex:1}}>
           <View style={styles.top}>
-            <TouchableOpacity onPress={()=>router.back()}>
-              <ThemedText type="subtitle">{"<"}</ThemedText>
+            <TouchableOpacity onPress={()=>router.back()} style={{zIndex:2}}>
+              <Ionicons name="chevron-back" size={30} style={{padding:15}}/>
             </TouchableOpacity>
-            <ThemedText style={{fontSize:24, fontWeight:600}}>Add Habit</ThemedText>
+            <ThemedText style={styles.topText}>Add Habit</ThemedText>
             <View/>
           </View>
           <View style={styles.labelViews}>
@@ -43,7 +44,7 @@ export default function Add(){
             </View> */}
           </View>
         </View>
-        <Button onPress={handleSave}>
+        <Button onPress={handleSave} disabled={task.length === 0 || detail.length === 0}>
           Save Habit
         </Button>
         </View>
@@ -62,7 +63,6 @@ const styles = StyleSheet.create({
     flexDirection:'row',
     alignItems:'center',
     justifyContent:'space-between',
-    paddingHorizontal:20
   },
   input:{
     minHeight:40,
@@ -79,5 +79,13 @@ const styles = StyleSheet.create({
   labelViews:{
     flex:1,
     padding:20,
+  },
+  topText:{
+    fontSize:24, 
+    fontWeight:600, 
+    textAlign:'center',
+    position:'absolute',
+    alignSelf:'center',
+    width:'100%'
   }
 });
